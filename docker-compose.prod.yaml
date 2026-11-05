@@ -5,23 +5,26 @@ services:
       context: ./backend
       dockerfile: Dockerfile
 
-    restart: unless-stopped 
+    restart: unless-stopped
 
     environment:
       DEBUG: ${DEBUG:-False}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
       DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS}
 
     command: >
-      sh -c "python manage.py migrate &&
+      sh -c "
+      python manage.py migrate &&
       python manage.py collectstatic --noinput &&
       exec gunicorn config.wsgi:application
       --bind 0.0.0.0:8000
       --workers 3
-      --timeout 120"
+      --timeout 120
+      "
 
     networks:
       - dokploy-network
